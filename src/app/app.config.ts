@@ -1,11 +1,19 @@
-import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
-import { provideRouter } from '@angular/router';
+import { AnalyticsService } from './analytics';
+import { WeekendAnalyticsService } from './weekend-analytics';
 
-import { routes } from './app.routes';
+export function analyticsFactory() {
+  const day = new Date().getDay(); // 0=Sunday, 6=Saturday
+  if (day === 0 || day === 6) {
+    return new WeekendAnalyticsService();
+  } else {
+    return new AnalyticsService();
+  }
+}
 
-export const appConfig: ApplicationConfig = {
-  providers: [
-    provideBrowserGlobalErrorListeners(),
-    provideRouter(routes)
-  ]
-};
+// Example of how to provide globally
+export const PROVIDERS = [
+  {
+    provide: AnalyticsService,
+    useFactory: analyticsFactory,
+  },
+];
